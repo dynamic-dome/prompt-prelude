@@ -7,6 +7,14 @@ concrete, it stays silent.
 
 Background and how it fits into the larger system: [Control layer for AI agents on dynamic-dome.com](https://dynamic-dome.com/systeme/observatory/#prompt-prelude).
 
+## Status
+
+**Retired as a live hook on 2026-10-26.** The `UserPromptSubmit` hook (v12) is no longer registered. Its job is
+done by the successor plugin `prelude-gate`, which lives in a separate repository. This repository stays as the
+record of the measurements and as the home of the replay harness (`replay/`). The harness reads the successor's
+shadow protocols from `replay/data/shadow/`: that folder is a live log target, not an archive. Do not move or
+clean it.
+
 ## Why
 
 I work with a large set of skills, plugins and MCP tools and a wiki that keeps growing. The agent does
@@ -365,6 +373,16 @@ Erfolge haben zugenommen. Ob Leerlauf eine Rolle spielt, lässt sich mit diesen 
 Bei Pings alle 5 Minuten liegen fast alle Calls im Ping-Fenster. Die 6 Calls außerhalb waren alle langsam,
 das ist aber eine zu kleine Stichprobe. Ob der Task zurückgebaut wird, entscheidet der Owner (Bündelplan AOS-5).
 
+**Entscheidung 2026-12-13: Task bleibt eingerichtet.** Der Daemon wird nicht mehr nur vom v1-Hook gebraucht,
+sondern auch vom Nachfolger `prelude-gate` (`/search`) und vom MCP-Server der Wissenssuche (das Session-Briefing
+prüft nur `/health`).
+Die 17.829 Pings seit 28.09. zeigen: Warme Pings liegen im Median bei 142 ms (p90 294 ms). Der erste Ping nach einer
+Pause von mehr als 30 Minuten (71 Fälle) lag in den 38 erfolgreichen Fällen im Median bei 1,4 s, 33 weitere
+schlugen fehl. Pause und Rechner-Ruhezustand lassen sich damit nicht trennen, ohne den Task abzuschalten. Es ist
+also nicht belegt, dass niemand ihn braucht; er kostet einen Mini-Aufruf alle fünf Minuten. Er bleibt, bis eine
+Messung ohne Keepalive das Gegenteil zeigt. `keepalive.jsonl` (rund 0,9 MB, gitignored) rotiert das Skript selbst bei
+2 MB nach `keepalive.jsonl.1`; eine Rotation von außen ist nicht nötig.
+
 ## Housekeeping
 `.dedupe/`-Dateien älter als 7 Tage werden bei jedem Lauf fail-soft gelöscht.
 
@@ -374,8 +392,9 @@ python -m pytest test_prompt_prelude.py -q
 ```
 
 ## Registrierung
-Als erstes `UserPromptSubmit`-Matcher-Objekt in `~/.claude/settings.json`, mit
-explizitem `"timeout": 2` (gegen den 30s-Default-Hänger). Reine-stdlib, kein pip.
+**Seit 2026-10-26 ausgehängt** (abgelöst durch `prelude-gate`, siehe Status oben). Der Eintrag stand als erstes
+`UserPromptSubmit`-Matcher-Objekt in `~/.claude/settings.json`, mit explizitem `"timeout": 2` (gegen den
+30s-Default-Hänger). Reine-stdlib, kein pip. Der Ordner bleibt Log-Ziel des Nachfolgers (`replay/data/shadow/`).
 
 ## Trajektor (PostToolUse-Schwester, T-12) — ARCHIVIERT 2026-08-04
 
